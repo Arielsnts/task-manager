@@ -1,26 +1,24 @@
-
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { deleteTask, type TaskState } from "@/app/actions/tasks";
+import { dangerGhostButtonClass, errorTextClass } from "./ui";
 
 const initialState: TaskState = {
   success: false,
   message: "",
 };
 
-export default function DeleteTaskButton({
-  taskId,
-}: {
-  taskId: string;
-}) {
+// Container com `contents`: o botão fica ao lado do "Editar" e a mensagem de
+// erro, se houver, ocupa a linha de baixo.
+export default function DeleteTaskButton({ taskId }: { taskId: string }) {
   const [state, formAction, isPending] = useActionState(
     deleteTask,
     initialState
   );
 
   return (
-    <div className="mt-3">
+    <div className="contents">
       <form
         action={(formData) => {
           if (window.confirm("Tem certeza que deseja excluir esta tarefa?")) {
@@ -33,14 +31,14 @@ export default function DeleteTaskButton({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:opacity-50"
+          className={dangerGhostButtonClass}
         >
-          {isPending ? "Excluindo..." : "Excluir tarefa"}
+          {isPending ? "Excluindo..." : "Excluir"}
         </button>
       </form>
 
       {state.message && !state.success && (
-        <p className="mt-2 text-sm text-red-600">
+        <p role="alert" className={`order-last w-full ${errorTextClass}`}>
           {state.message}
         </p>
       )}

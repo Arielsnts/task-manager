@@ -1,11 +1,16 @@
-
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { loginUser, type LoginState } from "./actions";
+import AuthCard from "@/app/components/AuthCard";
 import {
-  loginUser,
-  type LoginState,
-} from "./actions";
+  errorTextClass,
+  inputClass,
+  labelClass,
+  primaryButtonClass,
+  successTextClass,
+} from "@/app/components/ui";
 
 const initialState: LoginState = {
   success: false,
@@ -13,63 +18,76 @@ const initialState: LoginState = {
 };
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const [state, formAction, isPending] = useActionState(
     loginUser,
     initialState
   );
 
-  return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="mb-6 text-2xl font-bold">
-        Entrar
-      </h1>
+  // Login bem-sucedido: vai para a página principal.
+  useEffect(() => {
+    if (state.success) {
+      router.replace("/");
+    }
+  }, [state.success, router]);
 
-      <form action={formAction} className="space-y-4">
+  return (
+    <AuthCard
+      title="Entrar"
+      description="Acesse sua conta para ver suas tarefas."
+      footerText="Ainda não tem conta?"
+      footerLinkLabel="Criar conta"
+      footerHref="/cadastro"
+    >
+      <form action={formAction} className="space-y-5">
         <div>
-          <label htmlFor="phone" className="mb-1 block">
+          <label htmlFor="phone" className={labelClass}>
             Telefone
           </label>
-
           <input
             id="phone"
             name="phone"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             required
             maxLength={20}
-            className="w-full rounded border p-2"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label htmlFor="password" className="mb-1 block">
+          <label htmlFor="password" className={labelClass}>
             Senha
           </label>
-
           <input
             id="password"
             name="password"
             type="password"
+            autoComplete="current-password"
             required
-            className="w-full rounded border p-2"
+            className={inputClass}
           />
         </div>
 
         <button
           type="submit"
-          disabled={isPending}
-          className="w-full rounded bg-blue-600 p-2 text-white disabled:opacity-50"
+          disabled={isPending || state.success}
+          className={`w-full ${primaryButtonClass}`}
         >
-          {isPending ? "Entrando..." : "Entrar"}
+          {isPending || state.success ? "Entrando..." : "Entrar"}
         </button>
-      </form>
 
-      {state.message && (
-        <p className={`mt-4 ${
-          state.success ? "text-green-600" : "text-red-600"
-        }`}>
-          {state.message}
-        </p>
-      )}
-    </main>
+        {state.message && (
+          <p
+            role={state.success ? "status" : "alert"}
+            className={state.success ? successTextClass : errorTextClass}
+          >
+            {state.message}
+          </p>
+        )}
+      </form>
+    </AuthCard>
   );
 }

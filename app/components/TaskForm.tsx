@@ -1,11 +1,14 @@
-
 "use client";
 
 import { useActionState } from "react";
+import { createTask, type TaskState } from "@/app/actions/tasks";
 import {
-  createTask,
-  type TaskState,
-} from "@/app/actions/tasks";
+  errorTextClass,
+  inputClass,
+  labelClass,
+  primaryButtonClass,
+  successTextClass,
+} from "./ui";
 
 const initialState: TaskState = {
   success: false,
@@ -19,66 +22,71 @@ export default function TaskForm() {
   );
 
   return (
-    <form action={formAction} className="space-y-4 rounded border p-4">
-      <h2 className="text-lg font-semibold">
-        Nova tarefa
-      </h2>
+    <form
+      action={formAction}
+      className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+    >
+      <h2 className="text-lg font-semibold text-slate-900">Nova tarefa</h2>
 
       <div>
-        <label htmlFor="title" className="mb-1 block">
+        <label htmlFor="title" className={labelClass}>
           Título
         </label>
-
         <input
           id="title"
           name="title"
           type="text"
           required
           maxLength={255}
-          className="w-full rounded border p-2"
+          placeholder="O que precisa ser feito?"
+          className={inputClass}
         />
       </div>
 
       <div>
-        <label htmlFor="description" className="mb-1 block">
+        <label htmlFor="description" className={labelClass}>
           Descrição
         </label>
-
         <textarea
           id="description"
           name="description"
           rows={3}
-          className="w-full rounded border p-2"
+          placeholder="Detalhes opcionais"
+          className={inputClass}
         />
       </div>
 
-      <div>
-        <label htmlFor="priority" className="mb-1 block">
-          Prioridade
-        </label>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="sm:w-48">
+          <label htmlFor="priority" className={labelClass}>
+            Prioridade
+          </label>
+          <select
+            id="priority"
+            name="priority"
+            defaultValue="MEDIUM"
+            className={inputClass}
+          >
+            <option value="LOW">Baixa</option>
+            <option value="MEDIUM">Média</option>
+            <option value="HIGH">Alta</option>
+          </select>
+        </div>
 
-        <select
-          id="priority"
-          name="priority"
-          defaultValue="MEDIUM"
-          className="w-full rounded border p-2"
+        <button
+          type="submit"
+          disabled={isPending}
+          className={primaryButtonClass}
         >
-          <option value="LOW">Baixa</option>
-          <option value="MEDIUM">Média</option>
-          <option value="HIGH">Alta</option>
-        </select>
+          {isPending ? "Salvando..." : "Criar tarefa"}
+        </button>
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
-      >
-        {isPending ? "Salvando..." : "Criar tarefa"}
-      </button>
-
       {state.message && (
-        <p className={state.success ? "text-green-600" : "text-red-600"}>
+        <p
+          role="status"
+          className={state.success ? successTextClass : errorTextClass}
+        >
           {state.message}
         </p>
       )}
