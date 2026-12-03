@@ -1,12 +1,14 @@
-
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSessionUserId } from "@/lib/session";
 import { getTasks } from "@/app/actions/tasks";
-import { logoutUser } from "@/app/login/actions";
+import { logoutUser } from "./login/actions";
 
 import TaskForm from "@/app/components/TaskForm";
+import EditTaskForm from "@/app/components/EditTaskForm";
+import DeleteTaskButton from "@/app/components/DeleteTaskButton";
 
-export default async function HomePage() {
+async function TasksContent() {
   const userId = await getSessionUserId();
 
   if (!userId) {
@@ -16,7 +18,7 @@ export default async function HomePage() {
   const tasks = await getTasks();
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-8">
+    <>
       <TaskForm />
 
       <h1 className="mb-6 text-2xl font-bold">
@@ -28,13 +30,8 @@ export default async function HomePage() {
       ) : (
         <div className="space-y-4">
           {tasks.map((task) => (
-            <article
-              key={task.id}
-              className="rounded border p-4"
-            >
-              <h2 className="font-semibold">
-                {task.title}
-              </h2>
+            <article key={task.id} className="rounded border p-4">
+              <h2 className="font-semibold">{task.title}</h2>
 
               {task.description && (
                 <p className="mt-2 text-gray-600">
@@ -49,11 +46,13 @@ export default async function HomePage() {
               <p className="text-sm">
                 Prioridade: {task.priority}
               </p>
+
+              <EditTaskForm task={task} />
+              <DeleteTaskButton taskId={task.id} />
             </article>
           ))}
         </div>
       )}
-
       <div className="border-t pt-6">
         <form action={logoutUser}>
           <button
@@ -64,6 +63,16 @@ export default async function HomePage() {
           </button>
         </form>
       </div>
+    </>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <main className="mx-auto max-w-3xl space-y-6 p-8">
+      <Suspense fallback={<p>Carregando suas tarefas...</p>}>
+        <TasksContent />
+      </Suspense>
     </main>
   );
 }

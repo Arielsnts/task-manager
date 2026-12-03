@@ -107,3 +107,144 @@ export async function getTasks() {
 
   return tasks;
 }
+
+
+export async function updateTask(
+  _prevState: TaskState,
+  formData: FormData
+): Promise<TaskState> {
+  try {
+    const userId = await getSessionUserId();
+
+    if (!userId) {
+      return {
+        success: false,
+        message: "Você precisa estar autenticado.",
+      };
+    }
+
+    const id = String(formData.get("id") ?? "");
+    const title = String(formData.get("title") ?? "").trim();
+    const description = String(
+      formData.get("description") ?? ""
+    ).trim();
+
+    const priority = String(formData.get("priority") ?? "");
+    const status = String(formData.get("status") ?? "");
+
+    if (!id || !title) {
+      return {
+        success: false,
+        message: "Preencha os campos obrigatórios.",
+      };
+    }
+
+    if (title.length > 255 || description.length > 10000) {
+      return {
+        success: false,
+        message: "Um dos campos ultrapassou o limite permitido.",
+      };
+    }
+
+    const validPriorities = ["LOW", "MEDIUM", "HIGH"];
+    const validStatuses = ["PENDING", "IN_PROGRESS", "COMPLETED"];
+
+    if (
+      !validPriorities.includes(priority) ||
+      !validStatuses.includes(status)
+    ) {
+      return {
+        success: false,
+        message: "Status ou prioridade inválidos.",
+      };
+    }
+
+    const result = await prisma.tasks.updateMany({
+      where: {
+        id,
+        user_id: userId,
+      },
+      data: {
+        title,
+        description: description || null,
+        priority,
+        status,
+      },
+    });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        message: "Tarefa não encontrada.",
+      };
+    }
+
+    revalidatePath("/");
+
+    return {
+      success: true,
+      message: "Tarefa atualizada com sucesso!",
+    };
+  } catch (error) {
+    console.error("Erro ao atualizar tarefa:", error);
+
+    return {
+      success: false,
+      message: "Não foi possível atualizar a tarefa.",
+    };
+  }
+}
+
+
+export async function deleteTask(
+  _prevState: TaskState,
+  formData: FormData
+): Promise<TaskState> {
+  try {
+    const userId = await getSessionUserId();
+
+    if (!userId) {
+      return {
+        success: false,
+        message: "Você precisa estar autenticado.",
+      };
+    }
+
+    const id = String(formData.get("id") ?? "");
+
+    if (!id) {
+      return {
+        success: false,
+        message: "ID da tarefa não informado.",
+      };
+    }
+
+    const result = await prisma.tasks.deleteMany({
+      where: {
+        id,
+        user_id: userId,
+      },
+    });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        message: "Tarefa não encontrada.",
+      };
+    }
+
+    revalidatePath("/");
+
+    return {
+      success: true,
+      message: "Tarefa excluída com sucesso!",
+    };
+  } catch (error) {
+    console.error("Erro ao excluir tarefa:", error);
+
+    return {
+      success: false,
+      message: "Não foi possível excluir a tarefa.",
+    };
+  }
+}
